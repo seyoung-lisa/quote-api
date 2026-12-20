@@ -87,17 +87,23 @@ npx vercel
 ```
 처음이면 로그인 → 질문에 엔터 몇 번 → 미리보기 주소가 나옴. 정식 주소는 `npx vercel --prod`.
 
+## 프롬프트 5: 배포
+"두 방식 중 과제에 더 부합한 식으로 vercel 배포해줘"
+→ 방법 A(GitHub → Vercel Import)로 배포. GitHub 로그인, Vercel 로그인, Vercel GitHub 앱 설치는 직접 했습니다.
+
 ## 제출물
 
-1. **내가 만든 API 주소**: `https://(배포주소).vercel.app/api/quote`
+- GitHub 저장소: https://github.com/seyoung-lisa/quote-api
+
+1. **내가 만든 API 주소**: https://quote-api-ecru.vercel.app/api/quote
    + 브라우저에서 열었을 때 JSON이 보이는 캡처
-2. **API를 쓰는 사이트**: `https://(배포주소).vercel.app`
+2. **API를 쓰는 사이트**: https://quote-api-ecru.vercel.app
    + 캡처
 
-💡 단톡방(3번 과제)에는 `https://(배포주소).vercel.app/api/quote` 주소를 공유하면 됩니다.
+💡 단톡방(3번 과제)에는 `https://quote-api-ecru.vercel.app/api/quote` 주소를 공유하면 됩니다.
 다른 분들은 이렇게 불러 쓸 수 있어요:
 ```js
-const res = await fetch("https://(배포주소).vercel.app/api/quote");
+const res = await fetch("https://quote-api-ecru.vercel.app/api/quote");
 const data = await res.json();
 console.log(data.quote, data.author);
 ```
