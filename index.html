@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>오늘의 한 줄 · 랜덤 명언</title>
+  <style>
+    :root {
+      --bg: #f6f1e7;
+      --paper: #fffdf8;
+      --ink: #2b2620;
+      --muted: #8a7f70;
+      --accent: #c0582b;
+      --line: #e6dccb;
+    }
+    * { box-sizing: border-box; margin: 0; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      padding: 40px 20px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    }
+    header { text-align: center; }
+    header p { color: var(--muted); font-size: 14px; letter-spacing: 0.2em; }
+    header h1 { font-size: 28px; margin-top: 6px; }
+
+    .card {
+      position: relative;
+      width: min(560px, 100%);
+      min-height: 260px;
+      padding: 48px 40px 32px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: 0 12px 30px rgba(80, 60, 30, 0.08);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      transition: opacity 0.25s, transform 0.25s;
+    }
+    .card.fade { opacity: 0; transform: translateY(8px); }
+    .card::before {
+      content: "“";
+      position: absolute;
+      top: 6px;
+      left: 24px;
+      font-size: 90px;
+      line-height: 1;
+      color: var(--accent);
+      opacity: 0.25;
+      font-family: Georgia, serif;
+    }
+    .badge {
+      align-self: flex-start;
+      font-size: 12px;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      padding: 3px 10px;
+      margin-bottom: 18px;
+    }
+    #quote { font-size: 23px; line-height: 1.6; font-weight: 600; word-break: keep-all; }
+    #author { margin-top: 20px; color: var(--muted); text-align: right; }
+    #author::before { content: "— "; }
+
+    .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 560px; }
+    .chip {
+      border: 1px solid var(--line);
+      background: var(--paper);
+      color: var(--ink);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .chip.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+    .actions { display: flex; gap: 10px; }
+    button.main {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 14px 28px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.sub {
+      background: transparent;
+      border: 1px solid var(--line);
+      padding: 14px 18px;
+      border-radius: 12px;
+      font-size: 15px;
+      cursor: pointer;
+      color: var(--ink);
+    }
+    button:disabled { opacity: 0.6; cursor: wait; }
+
+    details {
+      width: min(560px, 100%);
+      font-size: 13px;
+      color: var(--muted);
+    }
+    summary { cursor: pointer; text-align: center; }
+    pre {
+      margin-top: 10px;
+      padding: 14px;
+      background: #2b2620;
+      color: #f3e9d7;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .api-url { margin-top: 10px; text-align: center; }
+    .api-url a { color: var(--accent); }
+    .toast { min-height: 18px; font-size: 13px; color: var(--muted); }
+    /* 좋아요 하트 */
+    .heart {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      width: 44px;
+      height: 44px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      font-size: 24px;
+      line-height: 1;
+      cursor: pointer;
+      color: #c9bfae;
+      transition: transform 0.15s, color 0.15s;
+    }
+    .heart:hover { transform: scale(1.12); }
+    .heart.on { color: #e0414f; }
+    .heart.pop { animation: pop 0.35s ease; }
+    @keyframes pop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.45); }
+      100% { transform: scale(1); }
+    }
+
+    /* 좋아요 모음 */
+    .likes { width: min(560px, 100%); }
+    .likes h2 {
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .likes h2 span { color: #e0414f; }
+    .likes .empty { color: var(--muted); font-size: 14px; }
+    .likes ul { list-style: none; padding: 0; display: grid; gap: 8px; }
+    .likes li {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 12px 14px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.5;
+      word-break: keep-all;
+    }
+    .likes li div { flex: 1; }
+    .likes li small { display: block; color: var(--muted); margin-top: 2px; }
+    .likes li button {
+      border: none;
+      background: none;
+      color: var(--muted);
+      font-size: 16px;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+    .likes li button:hover { color: #e0414f; }
+    @media (max-width: 480px) {
+      .card { padding: 44px 24px 26px; }
+      #quote { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <p>RANDOM QUOTE API</p>
+    <h1>오늘의 한 줄</h1>
+  </header>
+
+  <div class="chips" id="chips"></div>
+
+  <article class="card" id="card" title="두 번 누르면 좋아요">
+    <button class="heart" id="heart" aria-label="좋아요" aria-pressed="false">♡</button>
+    <span class="badge" id="badge">불러오는 중</span>
+    <p id="quote">명언을 불러오고 있어요...</p>
+    <p id="author">잠시만요</p>
+  </article>
+
+  <div class="actions">
+    <button class="main" id="next">다른 명언 보기</button>
+    <button class="sub" id="copy">복사</button>
+  </div>
+  <p class="toast" id="toast"></p>
+
+  <section class="likes">
+    <h2><span>♥</span> 좋아요 모음 <small id="likeCount">0</small></h2>
+    <p class="empty" id="likeEmpty">마음에 드는 명언에 ♡를 눌러 보세요. (카드를 두 번 눌러도 돼요)</p>
+    <ul id="likeList"></ul>
+  </section>
+
+  <details>
+    <summary>이 화면은 내가 만든 API에서 데이터를 받아와요 (JSON 보기)</summary>
+    <pre id="raw">{}</pre>
+    <p class="api-url">API 주소: <a id="apiLink" href="/api/quote" target="_blank">/api/quote</a></p>
+  </details>
+
+  <script>
+    const API = "/api/quote";
+    let category = ""; // "" 이면 전체
+    let current = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    // 분류 버튼 만들기: API의 ?list=1 로 분류 목록을 받아옴
+    async function loadCategories() {
+      const res = await fetch(`${API}?list=1`);
+      const data = await res.json();
+      const all = [{ name: "", label: `전체 ${data.total}` }].concat(
+        data.categories.map((c) => ({ name: c.name, label: `${c.name} ${c.count}` }))
+      );
+      $("chips").innerHTML = "";
+      all.forEach((c) => {
+        const b = document.createElement("button");
+        b.className = "chip" + (c.name === category ? " on" : "");
+        b.textContent = c.label;
+        b.onclick = () => {
+          category = c.name;
+          document.querySelectorAll(".chip").forEach((x) => x.classList.remove("on"));
+          b.classList.add("on");
+          loadQuote();
+        };
+        $("chips").appendChild(b);
+      });
+    }
+
+    // 명언 하나 받아오기
+    async function loadQuote() {
+      const url = category ? `${API}?category=${encodeURIComponent(category)}` : API;
+      $("next").disabled = true;
+      $("card").classList.add("fade");
+      try {
+        let data;
+        // 같은 명언이 연달아 나오지 않게 최대 3번까지 다시 뽑기
+        for (let i = 0; i < 3; i++) {
+          const res = await fetch(url);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          data = await res.json();
+          if (!current || data.id !== current.id) break;
+        }
+        current = data;
+        setTimeout(() => {
+          $("badge").textContent = `#${data.id} · ${data.category}`;
+          $("quote").textContent = data.quote;
+          $("author").textContent = data.author;
+          $("raw").textContent = JSON.stringify(data, null, 2);
+          $("apiLink").href = url;
+          $("apiLink").textContent = url;
+          renderHeart();
+          $("card").classList.remove("fade");
+        }, 200);
+      } catch (err) {
+        $("badge").textContent = "오류";
+        $("quote").textContent = "명언을 불러오지 못했어요. 잠시 후 다시 눌러 주세요.";
+        $("author").textContent = err.message;
+        $("card").classList.remove("fade");
+      } finally {
+        $("next").disabled = false;
+      }
+    }
+
+    // ---------- 좋아요 (이 브라우저의 localStorage에 저장) ----------
+    const LIKE_KEY = "quote-likes";
+    let likes = [];
+    try {
+      likes = JSON.parse(localStorage.getItem(LIKE_KEY)) || [];
+    } catch {
+      likes = [];
+    }
+
+    const isLiked = (id) => likes.some((q) => q.id === id);
+
+    function saveLikes() {
+      try {
+        localStorage.setItem(LIKE_KEY, JSON.stringify(likes));
+      } catch {
+        // 저장이 막힌 브라우저(시크릿 모드 등)에서는 이번 방문 동안만 기억
+      }
+    }
+
+    function toggleLike(q) {
+      if (!q) return;
+      if (isLiked(q.id)) {
+        likes = likes.filter((x) => x.id !== q.id);
+      } else {
+        likes.unshift({ id: q.id, quote: q.quote, author: q.author, category: q.category });
+      }
+      saveLikes();
+      renderHeart(true);
+      renderLikes();
+    }
+
+    function renderHeart(animate = false) {
+      const on = current && isLiked(current.id);
+      const h = $("heart");
+      h.textContent = on ? "♥" : "♡";
+      h.classList.toggle("on", !!on);
+      h.setAttribute("aria-pressed", on ? "true" : "false");
+      if (animate && on) {
+        h.classList.remove("pop");
+        void h.offsetWidth; // 애니메이션 다시 재생
+        h.classList.add("pop");
+      }
+    }
+
+    function renderLikes() {
+      $("likeCount").textContent = likes.length;
+      $("likeEmpty").style.display = likes.length ? "none" : "block";
+      $("likeList").innerHTML = "";
+      likes.forEach((q) => {
+        const li = document.createElement("li");
+        const text = document.createElement("div");
+        text.textContent = q.quote;
+        const who = document.createElement("small");
+        who.textContent = `${q.author} · ${q.category}`;
+        text.appendChild(who);
+        const del = document.createElement("button");
+        del.textContent = "✕";
+        del.title = "좋아요 취소";
+        del.setAttribute("aria-label", "좋아요 취소");
+        del.onclick = () => toggleLike(q);
+        li.append(text, del);
+        $("likeList").appendChild(li);
+      });
+      renderHeart();
+    }
+
+    $("heart").onclick = (e) => {
+      e.stopPropagation();
+      toggleLike(current);
+    };
+    $("card").ondblclick = () => {
+      if (current && !isLiked(current.id)) toggleLike(current);
+    };
+
+    renderLikes();
+
+    $("next").onclick = loadQuote;
+    $("copy").onclick = async () => {
+      if (!current) return;
+      await navigator.clipboard.writeText(`"${current.quote}" — ${current.author}`);
+      $("toast").textContent = "복사했어요!";
+      setTimeout(() => ($("toast").textContent = ""), 1500);
+    };
+
+    loadCategories();
+    loadQuote();
+  </script>
+</body>
+</html>
